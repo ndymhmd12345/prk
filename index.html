@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Control System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0a0f1f;
+            --card: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #eaeaea;
+            --primary: #00e676;
+            --danger: #ff3b3b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            text-align: center;
+            padding: 22px;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: #0b56c5;
+            font-weight: 700;
+            outline: none;
+            font-size: 20px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #000;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+        }
+
+        .summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .totalValue {
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+        }
+
+        .meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .small {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .delete {
+            color: var(--danger);
+            cursor: pointer;
+            font-weight: 900;
+        }
+
+        .status {
+            margin-top: 10px;
+            font-weight: 900;
+            font-size: 14px;
+        }
+
+        .status.up {
+            color: var(--danger);
+        }
+
+        .status.down {
+            color: var(--primary);
+        }
+
+        .chartBox {
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* =========================
+           FIX CATEGORY WIDTH ONLY
+        ========================== */
+        #category {
+            width: 100%;
+            font-size: 20px;
+            font-weight: bold;
+            border: 2px solid #6c5ce7;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            appearance: none;
+        }
+
+        #category:hover {
+            transform: scale(1.02);
+        }
+
+        #category:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 206, 201, 0.6);
+        }
+
+        #category {
+            background-image: url("https://cdn-icons-png.flaticon.com/512/32/32195.png");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 12px;
+        }
+
+        /* =========================
+           RESPONSIVE SYSTEM
+        ========================== */
+
+        @media (max-width: 768px) {
+
+            header {
+                font-size: 18px;
+                padding: 16px;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .summary {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+
+            .totalValue {
+                font-size: 20px;
+            }
+
+            .item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            input,
+            select,
+            button {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loginBox" class="card">
+        <h3>Login</h3>
+
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+
+        <button onclick="login()">Login</button>
+    </div>
+
+    <header>Finance Control System</header>
+
+    <div class="container" id="app" style="display:none;">
+
+        <div class="card">
+
+            <div class="grid">
+                <input type="number" id="amount" placeholder="Enter Amount">
+
+                <select id="category">
+                    <option value="food">فطار</option>
+                    <option value="transport">مواصلات من المخزن</option>
+                    <option value="uber">Uber</option>
+                    <option value="indrive">inDrive</option>
+                    <option value="didi">DiDi</option>
+                    <option value="internal">مواصلات داخلية</option>
+                    <option value="entertainment">المواصلات الزيادة</option>
+                </select>
+
+                <button onclick="addExpense()">Add Transaction</button>
+            </div>
+
+            <div class="summary">
+                <div>Total</div>
+                <div class="totalValue" id="total">0</div>
+            </div>
+
+            <div class="status" id="status">Stable Financial Flow</div>
+        </div>
+
+        <div class="card">
+            <div class="list" id="list"></div>
+        </div>
+
+        <div class="chartBox">
+            <canvas id="chart"></canvas>
+        </div>
+
+    </div>
+
+    <script>
+        
+        const categories = {
+            food: "Food",
+            transport: "Transport",
+            uber: "Uber",
+            indrive: "inDrive",
+            didi: "DiDi",
+            internal: "Internal",
+            entertainment: "Entertainment"
+        };
+
+        let data = JSON.parse(localStorage.getItem("finance_data")) || [];
+        let budget = 2500;
+        let chart;
+
+        function addExpense() {
+            const amount = document.getElementById("amount").value;
+            const category = document.getElementById("category").value;
+
+            if (!amount || amount <= 0) return;
+
+            data.push({
+                amount: Number(amount),
+                category,
+                time: new Date().toLocaleString("ar-EG")
+            });
+
+            localStorage.setItem("finance_data", JSON.stringify(data));
+
+            document.getElementById("amount").value = "";
+            render();
+        }
+
+        function deleteItem(index) {
+            data.splice(index, 1);
+            localStorage.setItem("finance_data", JSON.stringify(data));
+            render();
+        }
+
+        function render() {
+            const list = document.getElementById("list");
+            let total = 0;
+            let stats = {};
+
+            Object.keys(categories).forEach(k => stats[k] = 0);
+
+            list.innerHTML = "";
+
+            data.forEach((item, index) => {
+                total += item.amount;
+                stats[item.category] += item.amount;
+
+                list.innerHTML += `
+        <div class="item">
+            <div class="meta">
+                <div>${categories[item.category]} - ${item.amount}</div>
+                <div class="small">${item.time}</div>
+            </div>
+            <div class="delete" onclick="deleteItem(${index})">Delete</div>
+        </div>`;
+            });
+
+            document.getElementById("total").innerText = total;
+
+            const status = document.getElementById("status");
+
+            if (total > budget) {
+                status.innerText = "Over Budget Warning";
+                status.className = "status up";
+            } else {
+                status.innerText = "Financial Flow Stable";
+                status.className = "status down";
+            }
+
+            updateChart(stats);
+        }
+
+        function updateChart(stats) {
+            if (chart) chart.destroy();
+
+            chart = new Chart(document.getElementById("chart"), {
+                type: "doughnut",
+                data: {
+                    labels: Object.keys(stats).map(k => categories[k]),
+                    datasets: [{
+                        data: Object.values(stats),
+                        backgroundColor: ["#00e676", "#2979ff", "#ff3b3b", "#7c4dff", "#ffd600", "#00e5ff", "#ff9800"]
+                    }]
+                }
+            });
+        }
+
+        function login() {
+            let user = document.getElementById("username").value;
+            let pass = document.getElementById("password").value;
+
+            if (user === "admin" && pass === "1234") {
+                localStorage.setItem("auth", "true");
+
+                document.getElementById("loginBox").style.display = "none";
+                document.getElementById("app").style.display = "block";
+            } else {
+                alert("Invalid login");
+            }
+        }
+
+        window.onload = function () {
+            if (localStorage.getItem("auth") === "true") {
+                document.getElementById("loginBox").style.display = "none";
+                document.getElementById("app").style.display = "block";
+            }
+        }
+
+        render();
+    </script>
+<script src="app.js"></script>
+
+</body>
+</html>
